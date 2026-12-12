@@ -1,0 +1,12 @@
+{"id":"Q-001","query":"混合检索时如何设置向量和关键词的权重？","relevant":["hybrid","weights"],"retrieved":["hybrid","bm25","rerank","weights","filter","index"],"reranked":["hybrid","weights","bm25","rerank","filter","index"],"context":["hybrid","weights"]}
+{"id":"Q-002","query":"索引更新后，已删除的文档为什么还能被搜到？","relevant":["refresh","cache"],"retrieved":["refresh","ttl","replica","write"],"reranked":["refresh","ttl","replica","write"],"context":["refresh"]}
+{"id":"Q-003","query":"如何限制相同文档的片段数量？","relevant":["dedup"],"retrieved":["filter","dedup","split","group"],"reranked":["dedup","filter","split","group"],"context":["dedup"]}
+{"id":"Q-004","query":"怎么配置嵌入模型的批处理大小？","relevant":["batch"],"retrieved":["embed","limit","batch","token"],"reranked":["batch","embed","limit","token"],"context":["batch"]}
+{"id":"Q-005","query":"重排服务超时后如何降级？","relevant":["fallback"],"retrieved":["rerank","timeout","retry","limit","fallback"],"reranked":["fallback","rerank","timeout","retry","limit"],"context":["fallback"]}
+{"id":"Q-006","query":"切分 Markdown 时怎样保留标题层级？","relevant":["heading","split"],"retrieved":["split","heading","markdown","chunk"],"reranked":["split","heading","markdown","chunk"],"context":["split"]}
+{"id":"Q-007","query":"能按租户过滤向量检索结果吗？","relevant":["tenant"],"retrieved":["tenant","filter","index"],"reranked":["tenant","filter","index"],"context":["tenant"]}
+{"id":"Q-008","query":"回答中的引用怎样关联到原始文档？","relevant":["source"],"retrieved":["source","chunk","trace"],"reranked":["source","chunk","trace"],"context":["source"]}
+{"id":"Q-009","query":"为什么更换嵌入模型后需要重建索引？","relevant":["dimension","embed"],"retrieved":["embed","version","dimension","index"],"reranked":["embed","version","dimension","index"],"context":["embed"]}
+{"id":"Q-010","query":"如何计算召回率？","relevant":["recall"],"retrieved":["metrics","precision","recall","k"],"reranked":["recall","metrics","precision","k"],"context":["recall"]}
+{"id":"Q-011","query":"是否支持按页码返回 PDF 原文？","relevant":["page"],"retrieved":["page","pdf","source"],"reranked":["page","pdf","source"],"context":["page"]}
+{"id":"Q-012","query":"多轮对话中的指代如何处理？","relevant":["rewrite"],"retrieved":["chat","history","rewrite","prompt"],"reranked":["rewrite","chat","history","prompt"],"context":["rewrite"]}

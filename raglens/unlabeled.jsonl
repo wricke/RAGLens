@@ -1,0 +1,12 @@
+{"id":"run-01","query":"混合检索的融合权重在哪里设置？","source":"langchain","retrieved":["mix-7","mix-7","faq-3","knn-9"],"reranked":["faq-3","mix-7"],"context":["faq-3"],"citations":["faq-3","mix-7"],"latency_ms":125}
+{"id":"run-02","query":"更换嵌入模型后需要重建索引吗？","source":"llamaindex","retrieved":["idx-2","embed-8","faq-4"],"latency_ms":84}
+{"id":"run-03","query":"如何查看租户隔离策略？","source":"rest","retrieved":[],"latency_ms":58}
+{"id":"run-04","query":"重排超时后怎样回退？","source":"python","retrieved":["fallback","timeout","retry","cache","budget","sla"],"reranked":["sla","budget","cache"],"context":["budget","cache"],"latency_ms":272}
+{"id":"run-05","query":"文档缓存默认多久更新？","source":"langchain","retrieved":["cache-1","cache-2","tenant-4"],"snippets":{"cache-1":"文档更新后需刷新缓存。","cache-2":"文档更新后需刷新缓存。"},"latency_ms":94}
+{"id":"run-06","query":"怎样配置相似度阈值？","source":"rest","retrieved":["threshold","score"],"context":["threshold"],"citations":["threshold"],"latency_ms":73}
+{"id":"run-07","query":"接口支持哪些文本格式？","source":"python","retrieved":["file-2","io-3"],"reranked":[],"context":[],"latency_ms":137}
+{"id":"run-08","query":"如何批量上传 Markdown？","source":"llamaindex","retrieved":["file-2","upload-1"],"latency_ms":106}
+{"id":"run-09","query":"向量维度不一致时如何处理？","source":"python","retrieved":["dim","index","size"],"context":["dim","size"],"citations":["size"],"latency_ms":62}
+{"id":"run-10","query":"历史会话如何参与查询改写？","source":"langchain","retrieved":["chat","chat","rewrite"],"latency_ms":112}
+{"id":"run-11","query":"如何调整每个片段的长度？","source":"rest","retrieved":["split","length"],"reranked":["split"],"context":["split"],"latency_ms":81}
+{"id":"run-12","query":"离线索引和在线索引有什么区别？","source":"llamaindex","retrieved":["offline","online"],"latency_ms":93}

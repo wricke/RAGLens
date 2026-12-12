@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>RAGLens · 无标注诊断</title><style>/*CSS*/</style></head>
+<body>
+<header><div class="wrap bar"><div class="logo"><svg viewBox="0 0 36 36" width="34" height="34" fill="none" stroke-width="3.4"><circle cx="14" cy="14" r="10" stroke="#087a5a"/><circle cx="21" cy="21" r="10" stroke="#64b68b"/><path stroke="#087a5a" d="M27.5 27.5 34 34"/></svg>RAGLens<small>v0.2</small></div>
+<nav id="nav"><button id="home" class="on">无标注诊断</button><button id="live">实时追踪</button><button id="labeled">标注评测 ↗</button><button id="connect">接入指南</button></nav><span class="private"><b></b>仅本机</span></div></header>
+<main class="wrap">
+<div class="heading"><div><h1 id="title">无标注诊断</h1><div id="desc"></div></div>
+<div class="actions"><button id="jsonl">↓ 轨迹 JSONL</button><button id="save">↓ 离线报告</button><button id="import" class="primary">＋ 导入轨迹</button><button id="send" class="primary" hidden>发送测试轨迹</button></div></div>
+<p id="notice" role="alert" hidden></p>
+<div id="empty" hidden><article><h2>等待第一条检索记录</h2><p>在你的 Python 项目中安装本地包，运行下面的代码，或点击「发送测试轨迹」验证接收流程。</p><pre id="quick"></pre><button class="primary" id="how">查看接入指南</button></article></div>
+<section id="content">
+<div id="cards"></div>
+<div class="charts"><article><div class="sectionTitle"><h2>触发规则</h2><span class="muted">按涉及的查询数统计</span></div><div id="bars"></div></article>
+<article><div class="sectionTitle"><h2>各阶段采集情况</h2><span class="muted">已记录 / 空列表 / 未提供</span></div><div id="instrument"></div>
+<div class="legend"><span>有结果</span><span>空列表</span><span>未采集</span></div></article></div>
+<article class="table"><div class="sectionTitle"><h2>查询轨迹 <small id="count"></small></h2><div class="actions">
+<input type="search" id="search" placeholder="搜索查询、ID 或来源" aria-label="搜索查询"><select id="filter" aria-label="筛选规则"></select></div></div>
+<div class="scroll"><table><thead><tr><th>查询 / 来源</th><th>初检 → 重排 → 上下文</th><th>耗时</th><th>诊断结果</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></article>
+<p class="foot" id="foot"></p></section></main>
+<dialog id="drawer"><div class="sectionTitle"><h2>轨迹详情</h2><button data-close aria-label="关闭">×</button></div><div id="path"></div></dialog>
+<dialog id="loader"><div class="sectionTitle"><h2>导入无标注轨迹</h2><button data-close aria-label="关闭">×</button></div>
+<form id="load" class="inner"><p>每行一条记录，无需 relevant 字段。数据仅在本机分析，不写入实时列表。</p>
+<pre>{"id":"q1","query":"怎么设置超时？","retrieved":["a","a","b"]}</pre>
+<a href="/unlabeled.jsonl" download>下载 JSONL 示例</a>
+<label>轨迹文件<input id="file" type="file" required></label>
+<label>重排对比的 K 值<input id="k" type="number" min="1" max="100000" required value="3"></label>
+<p id="error" role="alert"></p><button class="primary" id="submit">开始诊断</button></form></dialog>
+<dialog id="guide"><div class="sectionTitle"><h2>接入 RAGLens</h2><button data-close aria-label="关闭">×</button></div><div class="inner">
+<p>先在目标 Python 环境安装本地项目。在 RAGLens 根目录执行 <code>python -m pip install .</code>，保持此工作台运行。</p>
+<h3>Python 装饰器</h3><pre id="python"></pre>
+<p>自动记录返回的候选列表或阶段字典。若业务方法只返回回答，请在方法内用 <code>raglens.stage(retrieved=docs, context=used)</code> 标记真实阶段。</p>
+<h3>LangChain</h3><pre id="lc"></pre>
+<h3>LlamaIndex</h3><pre id="li"></pre>
+<p>回调自动记录检索，不会假定结果全部进入了大模型。可用 key 函数指定片段 ID。</p>
+<h3>Java / HTTP</h3><pre id="http"></pre>
+<p>只需 query 和 retrieved。可选 reranked、context、citations 和 latency_ms。未指定 id 时自动生成。实时数据仅在本进程内保留最近 200 条，合计最多 8 MiB，关闭服务后清空。导出前请确认数据已脱敏。</p>
+</div></dialog>
+<script id="data" type="application/json">__REPORT__</script><script>const interactive=__INTERACTIVE__;/*APP*/</script>
+</body></html>
