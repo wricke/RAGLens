@@ -4,12 +4,15 @@ import json
 import threading
 import uuid
 from collections import deque
+from copy import deepcopy
 
 from .core import _validate
 
 
 class TraceStore:
     def __init__(self, limit=200, max_bytes=8 * 1024 * 1024):
+        if any(type(n) is not int or n <= 0 for n in (limit, max_bytes)):
+            raise ValueError("limit and max_bytes must be positive integers")
         self.limit = limit
         self.max_bytes = max_bytes
         self.rows = deque()
@@ -26,7 +29,7 @@ class TraceStore:
         for item in batch:
             if not isinstance(item, dict):
                 raise ValueError("expected a trace object")
-            row = {"id": uuid.uuid4().hex, **item}
+            row = {"id": uuid.uuid4().hex, **deepcopy(item)}
             _validate(row)
             if row["id"] in ids:
                 raise ValueError("duplicate trace ID in batch")
@@ -49,8 +52,10 @@ class TraceStore:
 
     def snapshot(self, after=None):
         with self.lock:
-            return {
+            result = {
                 "revision": self.revision,
                 "count": len(self.rows),
                 "rows": None if after == self.revision else [r for r, _ in self.rows],
             }
+        # Never expose references into the live window to a consumer.
+        return deepcopy(result)

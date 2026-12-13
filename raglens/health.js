@@ -72,7 +72,8 @@ const original = (c) => {
 };
 const tag = (text, kind = "") =>
   `<span class="tag ${kind}">${esc(text)}</span>`;
-const issue = (i) => tag(rules[i.code][0], i.kind === "signal" ? "cutoff" : "");
+const info = (code) => report.custom_rules?.[code] ?? rules[code] ?? [code, ""];
+const issue = (i) => tag(info(i.code)[0], i.kind === "signal" ? "cutoff" : "");
 const ms = (c) =>
   c.latency_ms == null ? "—" : +c.latency_ms.toFixed(2) + " ms";
 function message(text) {
@@ -124,7 +125,7 @@ function render() {
     counts
       .map(
         ([k, count]) =>
-          `<button data-rule="${k}"><span>${rules[k][0]}</span><div class="track"><div style="width:${(100 * count) / n}%;background:${signals.has(k) ? "#d9a248" : "#db7558"}"></div></div><b>${count}</b></button>`,
+          `<button data-rule="${esc(k)}"><span>${esc(info(k)[0])}</span><div class="track"><div style="width:${(100 * count) / n}%;background:${signals.has(k) ? "#d9a248" : "#db7558"}"></div></div><b>${count}</b></button>`,
       )
       .join("") || '<p class="empty">本批记录未触发已配置规则</p>';
   $("instrument").innerHTML = Object.entries(stages)
@@ -140,7 +141,7 @@ function render() {
   $("filter").innerHTML =
     '<option value="">全部轨迹</option><option value="fact">规则命中</option><option value="signal">待复核信号</option><option value="none">未触发规则</option>' +
     counts
-      .map(([k, v]) => `<option value="${k}">${rules[k][0]} (${v})</option>`)
+      .map(([k, v]) => `<option value="${esc(k)}">${esc(info(k)[0])} (${v})</option>`)
       .join("");
   $("filter").value = prev;
   if ($("filter").selectedIndex < 0) $("filter").value = "";
@@ -181,7 +182,7 @@ function detail(c) {
   $("path").innerHTML =
     `<small>${esc(c.source || "custom")} · ${esc(c.id)} · ${ms(c)}</small><h2>${esc(c.query)}</h2>
  ${c.error ? '<p class="down">' + esc(c.error) + "</p>" : ""}
- ${c.issues.map((i) => `<article>${issue(i)} <small>${i.kind === "signal" ? "待复核信号" : "规则命中"}</small><p>${rules[i.code][1]}</p>${chips(i.ids)}</article>`).join("") || "<p>已采集字段未触发规则。检索质量仍需结合标注判断。</p>"}
+ ${c.issues.map((i) => `<article>${issue(i)} <small>${i.kind === "signal" ? "待复核信号" : "规则命中"}</small><p>${esc(info(i.code)[1])}</p>${chips(i.ids)}</article>`).join("") || "<p>已采集字段未触发规则。检索质量仍需结合标注判断。</p>"}
  <h3>采集路径</h3>${Object.entries(stages)
    .map(
      ([k, t]) =>

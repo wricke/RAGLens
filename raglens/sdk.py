@@ -150,7 +150,7 @@ def stage(**values):
                 state[name] = list(items)
 
 
-def observe(fn=None, *, collector=None, query_arg="query", source="python"):
+def observe(fn=None, *, collector=None, query_arg=None, source="python"):
     """Observe a sync/async function returning a hit list or a dictionary of stages."""
 
     def decorate(func):
@@ -160,9 +160,10 @@ def observe(fn=None, *, collector=None, query_arg="query", source="python"):
             try:
                 bound = signature.bind_partial(*args, **kwargs)
                 bound.apply_defaults()
-                query = bound.arguments.get(query_arg)
-                if query is None:
-                    query = next((v for v in bound.arguments.values() if isinstance(v, str)), None)
+                if query_arg is not None:
+                    query = bound.arguments.get(query_arg)
+                else:
+                    query = bound.arguments.get("query", bound.arguments.get("question"))
             except TypeError:
                 query = None
             values = {}

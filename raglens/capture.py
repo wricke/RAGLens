@@ -21,11 +21,17 @@ def trace(
     context: Iterable[Hit] | None = None,
     citations: Iterable[str] | None = None,
     snippet: Callable[[Hit], str] | None = None,
+    source: str | None = None,
+    latency_ms: float | None = None,
+    error: str | None = None,
 ) -> dict:
     """Extract IDs in rank order. Raw text is captured only if snippet is passed."""
     if isinstance(relevant, str) or isinstance(citations, str):
         raise ValueError("relevant and citations must be collections of IDs")
     record: dict = {"id": id, "query": query}
+    for name, value in (("source", source), ("latency_ms", latency_ms), ("error", error)):
+        if value is not None:
+            record[name] = value
     if relevant is not None:
         record["relevant"] = list(relevant)
     excerpts = {}

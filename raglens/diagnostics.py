@@ -2,6 +2,7 @@
 
 from collections import Counter
 from collections.abc import Iterable
+from copy import deepcopy
 from math import ceil
 
 from .core import _index
@@ -52,14 +53,32 @@ def _check(row, k):
 
 def diagnose(rows: Iterable[dict], *, k: int = 5) -> dict:
     """Report observable anomalies and review signals even without gold labels."""
+    return _diagnose(rows, k, ())
+
+
+def _diagnose(rows, k, rules):
     if type(k) is not int or k <= 0:
         raise ValueError("k must be a positive integer")
     cases = [_check(row, k) for row in _index(rows).values()]
+    for case in cases:
+        for rule in rules:
+            # Custom code receives an isolated trace, independent of rule ordering.
+            trace = {key: v for key, v in case.items() if key != "issues"}
+            hit = rule.predicate(deepcopy(trace))
+            if type(hit) is not bool:
+                raise TypeError(f"Rule {rule.code} must return bool")
+            if hit:
+                case["issues"].append({"code": rule.code, "kind": rule.kind, "ids": []})
     counts = Counter(issue["code"] for c in cases for issue in c["issues"])
     times = sorted(c["latency_ms"] for c in cases if "latency_ms" in c)
     return {
         "schema": 2,
         "mode": "diagnose",
+        **(
+            {"custom_rules": {rule.code: [rule.title, rule.advice] for rule in rules}}
+            if rules
+            else {}
+        ),
         "k": k,
         "cases": cases,
         "summary": {
