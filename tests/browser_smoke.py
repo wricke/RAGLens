@@ -7,6 +7,7 @@ from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
+from raglens import RAGLens
 from raglens.report import asset
 from raglens.server import Workbench
 
@@ -53,6 +54,15 @@ def check(url, tmp):
         page.goto(frozen.as_uri())
         expect(el("#rows")).to_contain_text("auto-update")
         expect(el("#nav")).to_be_hidden()
+        lens = RAGLens()
+        lens.rule("few_hits", title="候选不足", advice="<b>检查上游</b>")(lambda row: True)
+        lens.record("How?", ["a"])
+        page.goto(lens.save_html(tmp / "plugin.html").as_uri())
+        el("#filter").select_option("custom.few_hits")
+        el("#rows tr").first.click()
+        expect(el("#drawer")).to_contain_text("候选不足")
+        expect(el("#drawer")).to_contain_text("<b>检查上游</b>")
+        page.keyboard.press("Escape")
         page.goto(url)
         page.set_viewport_size({"width": 390, "height": 844})
         assert page.evaluate("document.documentElement.scrollWidth<=390")

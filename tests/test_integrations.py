@@ -4,7 +4,7 @@ import asyncio
 import unittest
 from importlib.util import find_spec
 
-from raglens import Collector
+from raglens import Collector, RAGLens
 
 
 class FrameworkTests(unittest.TestCase):
@@ -24,6 +24,9 @@ class FrameworkTests(unittest.TestCase):
 
         rows = []
         retriever = Local()
+        lens = RAGLens()
+        retriever.invoke("embedded", config={"callbacks": [lens.langchain()]})
+        self.assertEqual(lens.traces[0]["query"], "embedded")
         callback = Collector(sink=rows.append).langchain()
         config = {"callbacks": [callback]}
         retriever.invoke("sync", config=config)
@@ -58,12 +61,15 @@ class FrameworkTests(unittest.TestCase):
 
         rows = []
         retriever = Local(callback_manager=CallbackManager([]))
+        lens = RAGLens()
+        retriever.callback_manager.add_handler(lens.llamaindex())
         retriever.callback_manager.add_handler(Collector(sink=rows.append).llamaindex())
         retriever.retrieve("sync")
         asyncio.run(retriever.aretrieve("async"))
         with self.assertRaises(ValueError):
             retriever.retrieve("failed")
         self.assertEqual([r["query"] for r in rows], ["sync", "async", "failed"])
+        self.assertEqual([r["query"] for r in lens.traces], ["sync", "async", "failed"])
         self.assertEqual(rows[0]["source"], "llamaindex")
         self.assertEqual(rows[0]["retrieved"], ["node42"])
         self.assertEqual(rows[-1]["error"], "ValueError")
