@@ -1,0 +1,4 @@
+include CONTRIBUTING.md
+recursive-include docs *.md *.png
+recursive-include examples *.md *.py *.java
+recursive-include tests *.py
